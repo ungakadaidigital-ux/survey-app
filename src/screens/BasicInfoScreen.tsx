@@ -1,0 +1,38 @@
+import React from "react";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenShell } from "@/components/ScreenShell";
+import { TextField } from "@/components/TextField";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
+import { DistrictPicker } from "@/components/DistrictPicker";
+import { useSurveyForm } from "@/state/SurveyFormContext";
+import { EDUCATION, OCCUPATION } from "@/constants/questions";
+import { basicScreenValid } from "@/state/skipLogic";
+
+export function BasicInfoScreen() {
+  const navigation = useNavigation<any>();
+  const { form, setField, enumeratorName } = useSurveyForm();
+
+  return (
+    <ScreenShell
+      title="அடிப்படை தகவல்"
+      stepIndex={0}
+      totalSteps={6}
+      enumeratorName={enumeratorName}
+      onBack={() => navigation.goBack()}
+      onNext={() => navigation.navigate("FamilyAid")}
+      nextDisabled={!basicScreenValid(form)}
+    >
+      <DistrictPicker value={form.district} onChange={(v) => setField("district", v)} />
+      <TextField label="தொகுதி (Assembly Constituency)" value={form.constituency} onChange={(v) => setField("constituency", v)} placeholder="தொகுதி பெயர்" />
+      <TextField label="ஊர்/வார்டு" value={form.village} onChange={(v) => setField("village", v)} placeholder="ஊர் / வார்டு பெயர்" />
+      <TextField label="குடும்பத் தலைவர் பெயர்" required value={form.headName} onChange={(v) => setField("headName", v)} placeholder="பெயர்" />
+      <ChoiceGroup label="பாலினம்" required options={["ஆண்", "பெண்", "பிற்பாலினம்"]} value={form.gender} onChange={(v) => setField("gender", v)} />
+      <TextField label="வயது" required numeric value={form.age} onChange={(v) => setField("age", v)} placeholder="வயது" />
+      <ChoiceGroup label="கல்வி தகுதி" options={EDUCATION} value={form.education} onChange={(v) => setField("education", v)} />
+      <ChoiceGroup label="தொழில்" options={OCCUPATION} value={form.occupation} onChange={(v) => setField("occupation", v)} />
+      {form.occupation === "மற்றவை" && (
+        <TextField value={form.occupationOther} onChange={(v) => setField("occupationOther", v)} placeholder="குறிப்பிடவும்" />
+      )}
+    </ScreenShell>
+  );
+}
