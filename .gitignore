@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# secrets
+.env
+.env.local
+.env.*.local
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# native builds
+android/
+ios/
+*.apk
+*.aab
+
+# signing keys
+*.jks
+*.keystore
+
+# logs / OS
+npm-debug.*
+*.log
+.DS_Store
