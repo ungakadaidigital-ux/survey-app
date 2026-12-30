@@ -1,5 +1,6 @@
 {
   "expo": {
+    "owner": "sempadais-team",
     "name": "Survey App",
     "slug": "survey-app",
     "version": "1.0.0",
