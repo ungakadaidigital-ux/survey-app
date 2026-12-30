@@ -7,7 +7,7 @@ import { MultiChoiceGroup } from "@/components/MultiChoiceGroup";
 import { YesNoToggle } from "@/components/YesNoToggle";
 import { useSurveyForm } from "@/state/SurveyFormContext";
 import { SCHOOL_TYPE, DIGITAL } from "@/constants/questions";
-import { showSocialOrgDetail } from "@/state/skipLogic";
+import { showSocialOrgDetail, showSchoolType } from "@/state/skipLogic";
 
 export function SchoolSocialScreen() {
   const navigation = useNavigation<any>();
@@ -24,7 +24,9 @@ export function SchoolSocialScreen() {
     >
       <TextField label="உயர்கல்வி பயிலும் மாணவர்கள் எண்ணிக்கை" numeric value={form.higherEdCount} onChange={(v) => setField("higherEdCount", v)} placeholder="எண்ணிக்கை" />
       <YesNoToggle label="பெண்கள் சுய உதவி குழுவில் உள்ளனரா?" value={form.shgMember} onChange={(v) => setField("shgMember", v)} />
-      <ChoiceGroup label="குழந்தைகள் படிக்கும் பள்ளி வகை" options={SCHOOL_TYPE} value={form.schoolType} onChange={(v) => setField("schoolType", v)} />
+      {showSchoolType(form) && (
+        <ChoiceGroup label="குழந்தைகள் படிக்கும் பள்ளி வகை" options={SCHOOL_TYPE} value={form.schoolType} onChange={(v) => setField("schoolType", v)} />
+      )}
       <MultiChoiceGroup label="டிஜிட்டல் வசதி பயன்பாடு" options={DIGITAL} value={form.digitalUse} onChange={(v) => setField("digitalUse", v)} />
       <YesNoToggle label="சமூக சேவை அமைப்பில் பங்கு உள்ளதா?" value={form.socialOrgMember} onChange={(v) => setField("socialOrgMember", v)} />
       {showSocialOrgDetail(form) && (
