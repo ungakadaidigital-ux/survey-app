@@ -22,7 +22,11 @@ jobs:
         run: npm install
 
       - name: Check Expo config
-        run: npx expo config --json
-
+        run: npx expo config 
+  
+      - name: Expo doctor
+        run: npx expo-doctor
+        continue-on-error: true
+      
       - name: Build APK
         run: eas build --platform android --profile preview --non-interactive --no-wait
