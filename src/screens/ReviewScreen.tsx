@@ -9,6 +9,7 @@ import { insertSurvey } from "@/data/surveyRepository";
 import { generateId } from "@/utils/uuid";
 import { nowIso } from "@/utils/dateUtils";
 import { syncNow } from "@/sync/SyncManager";
+import { sanitizeForm } from "@/state/skipLogic";
 
 export function ReviewScreen() {
   const navigation = useNavigation<any>();
@@ -40,14 +41,15 @@ export function ReviewScreen() {
         village: form.village,
         consent_given: consentGiven === "ஆம்" ? 1 : 0,
         future_contact_consent: futureContact === "ஆம்" ? 1 : 0,
-        payload_json: JSON.stringify(form),
+        payload_json: JSON.stringify(sanitizeForm(form)),
         app_version: "1.0.0",
       });
 
+      // Start the sync attempt first (its "syncing" status is set synchronously),
+      // then open SuccessScreen, which shows the real result. Not awaited, so the
+      // enumerator's flow is never blocked on the network.
+      syncNow(true).catch(() => {});
       navigation.navigate("Success");
-      // Fire-and-forget: attempt a sync right after saving, but don't block the
-      // enumerator's flow on it — SuccessScreen already shows the local count.
-      syncNow().catch(() => {});
     } catch (e) {
       Alert.alert("சேமிப்பதில் சிக்கல்", "மீண்டும் முயற்சிக்கவும்.");
     } finally {
