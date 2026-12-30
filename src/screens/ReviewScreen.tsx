@@ -5,15 +5,30 @@ import * as Device from "expo-device";
 import { COLORS } from "@/constants/theme";
 import { SectionHeader } from "@/components/SectionHeader";
 import { useSurveyForm } from "@/state/SurveyFormContext";
-import { insertSurvey } from "@/data/surveyRepository";
+import { insertSurvey, findLocalDuplicate } from "@/data/surveyRepository";
+import { normalizePhone, rationIdentity } from "@/utils/identity";
 import { generateId } from "@/utils/uuid";
 import { nowIso } from "@/utils/dateUtils";
 import { syncNow } from "@/sync/SyncManager";
 import { sanitizeForm } from "@/state/skipLogic";
 
+function confirmDuplicate(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      "இரட்டைப் பதிவு இருக்கலாம்",
+      "இந்தக் குடும்ப அட்டை / தொலைபேசி எண்ணுக்கு ஏற்கெனவே ஒரு பதிவு இந்தச் சாதனத்தில் உள்ளது. தொடரவா?",
+      [
+        { text: "ரத்து", style: "cancel", onPress: () => resolve(false) },
+        { text: "தொடர்க", onPress: () => resolve(true) },
+      ],
+      { cancelable: false }
+    );
+  });
+}
+
 export function ReviewScreen() {
   const navigation = useNavigation<any>();
-  const { form, enumeratorName, consentGiven, futureContact, resetForNextSurvey } = useSurveyForm();
+  const { form, enumeratorName, consentGiven, futureContact } = useSurveyForm();
   const [saving, setSaving] = useState(false);
 
   const rows: [string, string][] = [
@@ -28,6 +43,17 @@ export function ReviewScreen() {
   const handleSubmit = async () => {
     setSaving(true);
     try {
+      // Identity fields never go into payload_json: the phone is stored in its own
+      // column (only with future-contact consent) and the ration card as hash + last 4.
+      const { contactPhone, rationNumber, ...answers } = sanitizeForm(form);
+      const phone = futureContact === "ஆம்" ? normalizePhone(contactPhone) : null;
+      const ration = await rationIdentity(rationNumber);
+
+      if (await findLocalDuplicate(ration?.rationHash ?? null, phone)) {
+        const proceed = await confirmDuplicate();
+        if (!proceed) return;
+      }
+
       const id = generateId();
       const timestamp = nowIso();
       await insertSurvey({
@@ -41,8 +67,11 @@ export function ReviewScreen() {
         village: form.village,
         consent_given: consentGiven === "ஆம்" ? 1 : 0,
         future_contact_consent: futureContact === "ஆம்" ? 1 : 0,
-        payload_json: JSON.stringify(sanitizeForm(form)),
+        payload_json: JSON.stringify(answers),
         app_version: "1.0.0",
+        contact_phone: phone,
+        ration_hash: ration?.rationHash ?? null,
+        ration_last4: ration?.rationLast4 ?? null,
       });
 
       // Start the sync attempt first (its "syncing" status is set synchronously),
