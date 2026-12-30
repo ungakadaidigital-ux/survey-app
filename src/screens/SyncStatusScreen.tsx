@@ -1,15 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, SafeAreaView, Pressable, ActivityIndicator, FlatList } from "react-native";
+import { View, Text, StyleSheet, SafeAreaView, Pressable, ActivityIndicator } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { COLORS } from "@/constants/theme";
-import { syncCounts, listPending } from "@/data/surveyRepository";
-import { syncNow } from "@/sync/SyncManager";
-import { StoredSurvey } from "@/types/survey.types";
+import { syncCounts } from "@/data/surveyRepository";
+import { syncNow, getSyncStatus, subscribeSyncStatus, SyncStatus } from "@/sync/SyncManager";
 
 export function SyncStatusScreen() {
   const navigation = useNavigation<any>();
   const [counts, setCounts] = useState({ pending: 0, synced: 0, failed: 0 });
-  const [failedList, setFailedList] = useState<StoredSurvey[]>([]);
+  const [status, setStatus] = useState<SyncStatus>(getSyncStatus());
   const [syncing, setSyncing] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -19,6 +18,10 @@ export function SyncStatusScreen() {
 
   useEffect(() => {
     refresh();
+    return subscribeSyncStatus((s) => {
+      setStatus(s);
+      refresh();
+    });
   }, [refresh]);
 
   const handleSyncNow = async () => {
@@ -50,11 +53,32 @@ export function SyncStatusScreen() {
         {syncing ? <ActivityIndicator color={COLORS.white} /> : <Text style={styles.syncBtnText}>இப்போது Sync செய்</Text>}
       </Pressable>
 
+      <Text style={[styles.result, { color: resultColor(status) }]}>{resultText(status)}</Text>
+      {status.outcome === "error" && status.error ? <Text style={styles.errDetail}>{status.error}</Text> : null}
+
       <Text style={styles.hint}>
-        Network கிடைக்கும்போது தானாகவே sync ஆகும். "இப்போது Sync செய்" பொத்தானை எப்போது வேண்டுமானாலும் தட்டலாம்.
+        இணையம் கிடைக்கும்போதும், ஆப் திறக்கும்போதும், பதிவைச் சமர்ப்பித்த உடனும் sync முயற்சிக்கப்படும். "இப்போது Sync செய்" பொத்தானை எப்போது வேண்டுமானாலும் தட்டலாம்.
       </Text>
     </SafeAreaView>
   );
+}
+
+function resultText(s: SyncStatus): string {
+  switch (s.outcome) {
+    case "syncing": return "Sync நடைபெறுகிறது…";
+    case "ok": return s.failed > 0 ? `${s.synced} பதிவேற்றப்பட்டன, ${s.failed} ஏற்கப்படவில்லை` : `${s.synced} பதிவுகள் பதிவேற்றப்பட்டன`;
+    case "offline": return "இணையம் இல்லை — இணையம் கிடைத்ததும் sync ஆகும்";
+    case "error": return "சர்வருடன் இணைக்க முடியவில்லை";
+    case "waiting": return "சிறிது நேரத்தில் மீண்டும் முயற்சிக்கப்படும்";
+    default: return "பதிவேற்ற வேண்டியவை இல்லை";
+  }
+}
+
+function resultColor(s: SyncStatus): string {
+  if (s.outcome === "error" || (s.outcome === "ok" && s.failed > 0)) return COLORS.stamp;
+  if (s.outcome === "ok") return COLORS.success;
+  if (s.outcome === "offline" || s.outcome === "waiting") return COLORS.gold;
+  return COLORS.inkSoft;
 }
 
 function Stat({ label, value, color }: { label: string; value: number; color: string }) {
@@ -77,5 +101,7 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 12, color: COLORS.inkSoft, marginTop: 4 },
   syncBtn: { backgroundColor: COLORS.stamp, borderRadius: 14, paddingVertical: 14, alignItems: "center", marginBottom: 16 },
   syncBtnText: { color: COLORS.white, fontWeight: "700", fontSize: 15 },
+  result: { fontSize: 13, fontWeight: "600", marginBottom: 6 },
+  errDetail: { fontSize: 11, color: COLORS.inkSoft, marginBottom: 10 },
   hint: { fontSize: 12, color: COLORS.inkSoft, lineHeight: 18 },
 });
