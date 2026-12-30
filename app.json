@@ -19,10 +19,9 @@
         "backgroundColor": "#F7F1E3"
       }
     },
-    "plugins": ["expo-sqlite"],
     "extra": {
       "eas": {
-        "projectId": "181677a7-1a89-4e61-a8e2-03697ce94f56"
+        "projectId": "உங்கள்-PROJECT-ID"
       }
     }
   }
