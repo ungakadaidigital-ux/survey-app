@@ -13,16 +13,16 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install EAS CLI
         run: npm install -g eas-cli
 
       - name: Install dependencies
         run: npm install
-   
+
       - name: Check Expo config
         run: npx expo config --json
-      
+
       - name: Build APK
         run: eas build --platform android --profile preview --non-interactive --no-wait
