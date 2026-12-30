@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { COLORS } from "@/constants/theme";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -18,6 +18,9 @@ export function ConsentScreen() {
       nextDisabled={consentGiven !== "ஆம்"}
     >
       <SectionHeader label="ஒப்புதல் படிவம்" />
+      <Text style={styles.instruction}>
+        கணக்கெடுப்பாளர் கவனத்திற்கு: கீழுள்ள வாசகத்தைப் பங்கேற்பாளருக்குப் படித்துக் காட்டி, அவர் தெரிவிக்கும் பதிலை மட்டும் பதிவு செய்யவும்.
+      </Text>
       <View style={styles.card}>
         <Text style={styles.body}>
           வணக்கம். இது <Text style={{ fontWeight: "700" }}>அரசு கணக்கெடுப்பு அல்ல</Text> — சமூக மேம்பாட்டுத்
@@ -27,17 +30,18 @@ export function ConsentScreen() {
         </Text>
       </View>
 
-      <YesNoToggle label="பங்கேற்க ஒப்புக்கொள்கிறீர்களா?" value={consentGiven} onChange={setConsentGiven} required />
-      <YesNoToggle label="எதிர்காலத் தொடர்புக்கு ஒப்புதல் (விருப்பம்)" value={futureContact} onChange={setFutureContact} />
+      <YesNoToggle label="பங்கேற்பாளர் இந்தக் கணக்கெடுப்பில் பங்கேற்க ஒப்புக்கொண்டாரா?" value={consentGiven} onChange={setConsentGiven} required />
+      <YesNoToggle label="எதிர்காலத்தில் தொடர்பு கொள்ள பங்கேற்பாளர் ஒப்புதல் அளித்தாரா? (விருப்பம்)" value={futureContact} onChange={setFutureContact} />
 
       {consentGiven === "இல்லை" && (
-        <Text style={styles.warning}>⚠ ஒப்புதல் இல்லாமல் தொடர முடியாது.</Text>
+        <Text style={styles.warning}>⚠ ஒப்புதல் இல்லையென்றால் கணக்கெடுப்பைத் தொடர வேண்டாம். எந்தத் தகவலும் சேமிக்கப்படாது.</Text>
       )}
     </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
+  instruction: { fontSize: 13, color: COLORS.gold, fontWeight: "600", lineHeight: 19, marginBottom: 12 },
   card: { backgroundColor: COLORS.white, borderWidth: 2, borderColor: COLORS.line, borderRadius: 16, padding: 18, marginBottom: 20 },
   body: { fontSize: 14, lineHeight: 21, color: COLORS.ink },
   warning: { color: COLORS.stamp, fontSize: 12, marginTop: 8 },
